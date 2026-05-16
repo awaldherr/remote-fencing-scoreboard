@@ -5,11 +5,17 @@ const fs = require('fs');
 const hostname = '127.0.0.1';
 const port = 3000;
 const wsPort = 8987;
+const clientMap = new Map();
 
 const server = createServer((req, res) => {
   res.statusCode = 200;
   let site = './index.html';
+  let contentType = 'text/html';
 
+  if(req.url == "/js/main.js"){
+    site = './js/main.js';
+    contentType = 'text/javascript';
+  }
   if(req.url == "/remote.html"){
     site = './remote.html';
   }
@@ -17,7 +23,7 @@ const server = createServer((req, res) => {
     site = './display.html';
   }
 
-  res.writeHead(200, { 'Content-Type':'text/html'});
+  res.writeHead(200, { 'Content-Type':contentType});
   res.end(fs.readFileSync(site));
 });
 

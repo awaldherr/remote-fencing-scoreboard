@@ -5,8 +5,17 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://www.w3schools.com/w3css/5/w3.css">
+<script type="text/javascript" src="js/main.js"> </script>
 </head>
 <body class="w3-content" style="max-width:1300px">
+
+<div class="w3-row">
+  <div class="w3-black w3-container w3-center">
+    <div class="w3-padding-32">
+      <button class="w3-button w3-black w3-block w3-hover-blue-grey w3-padding-32" onclick="reset()">Reset</button>
+    </div>
+  </div>
+</div>
 
 <div class="w3-row">
   <div class="w3-quarter w3-black w3-container w3-center">
@@ -46,7 +55,7 @@
 
 <div class="w3-row">
   <div class="w3-black w3-container w3-center">
-    <div class="w3-padding-64">
+    <div class="w3-padding-32">
       <p id="time"></p>
     </div>
   </div>
@@ -54,7 +63,7 @@
 
 <div class="w3-row">
   <div class="w3-black w3-container w3-center">
-    <div class="w3-padding-64">
+    <div class="w3-padding-32">
       <button id="allezhalt" class="w3-button w3-black w3-block w3-hover-blue-grey w3-padding-32" onclick="toggleTimer()">Allez!</button>
     </div>
   </div>
@@ -72,7 +81,7 @@
     let elapsedMilliseconds = 0;
     let fencingTimeLength = 3 * 60 * 1000; // three minutes of fencing time
 
-    let state = init();
+    let state = initStateObject();
     console.log(state);
 
     const interval = setInterval(handleInterval, 100);
@@ -91,29 +100,9 @@
 
     updateState(state);
 
-    function init(){
-      return {
-        scoreLeft: 0,
-        scoreRight: 0,
-        displaytime: millisecondsToDisplayTime(0),
-        running: false,
-      };
-    }
-
-    function millisecondsToDisplayTime(millisecondsElapsed){
-      let milliseconds = fencingTimeLength - millisecondsElapsed;
-      var calcMins = Math.floor(milliseconds/60000);
-      var calcSeconds = Math.floor((milliseconds-(calcMins*60000))/1000);
-      let displaytime = { minutes: calcMins, seconds: calcSeconds };
-      return displaytime;
-    }
-
-    function handleInterval(){
-      if(state.running){
-        let elapsedMillisecondsSinceLastToggle = elapsedMilliseconds + (Date.now() - startTimestamp);
-        let displaytime = millisecondsToDisplayTime(elapsedMillisecondsSinceLastToggle);
-        setDisplaytime(displaytime);
-      }
+    function reset(){
+      state = initStateObject();
+      updateState(state);
     }
 
     function toggleTimer(){
@@ -128,6 +117,14 @@
       }
 
       updateState(state);
+    }
+
+    function handleInterval(){
+      if(state.running){
+        let elapsedMillisecondsSinceLastToggle = elapsedMilliseconds + (Date.now() - startTimestamp);
+        let displaytime = millisecondsToDisplayTime(elapsedMillisecondsSinceLastToggle);
+        setDisplaytime(displaytime);
+      }
     }
 
     function updateState(stateobject){

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Remote Fencing Scoreboard - display</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://www.w3schools.com/w3css/5/w3.css">
+</head>
+<body class="w3-content" style="max-width:1300px">
+
+<!-- First Grid: Logo & About -->
+<div class="w3-row">
+  <div class="w3-black w3-container w3-center" style="height:700px">
+    <div class="w3-padding-64">
+      <h1>Remote Fencing Scoreboard</h1>
+    </div>
+    <div class="w3-padding-64">
+      <a href="display.html" class="w3-button w3-black w3-block w3-hover-blue-grey w3-padding-16">I am a display</a>
+      <a href="remote.html" class="w3-button w3-black w3-block w3-hover-teal w3-padding-16">I am a remote</a>
+    </div>
+  </div>
+</div>
+
+<!-- Footer -->
+<footer class="w3-container w3-black w3-padding-16">
+  <p>Powered by <a href="https://www.w3schools.com/w3css/default.asp" target="_blank">w3.css</a></p>
+</footer>
+
+<script>
+    const wsUri = "ws://127.0.0.1:8987";
+    const websocket = new WebSocket(wsUri);
+    
+    websocket.addEventListener("open", () => {
+        console.log("CONNECTED");
+    });
+
+    websocket.addEventListener("open", () => {
+        console.log("CONNECTED");
+    });
+
+    websocket.addEventListener("message", (e) => {
+        console.log("RECEIVED: " + e.data);
+    });
+
+    function sendMessage(){
+        console.log("SEND");
+        websocket.send("message");
+    }
+
+</script>
+
+</body>
+</html>

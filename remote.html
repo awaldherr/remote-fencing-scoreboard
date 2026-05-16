@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Remote Fencing Scoreboard - remote</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://www.w3schools.com/w3css/5/w3.css">
+</head>
+<body class="w3-content" style="max-width:1300px">
+
+<div class="w3-row">
+  <div class="w3-quarter w3-black w3-container w3-center">
+    <div class="w3-padding-32">
+      <button class="w3-button w3-block w3-hover-blue-grey w3-padding-32" onclick="leftPlus()">+</button>
+    </div>
+  </div>
+  <div class="w3-quarter w3-blue-grey w3-container">
+    <div class="w3-padding-32 w3-center">
+      <button class="w3-button w3-block w3-hover-black w3-padding-32" onclick="leftMinus()">-</button>
+    </div>
+  </div>
+  <div class="w3-quarter w3-black w3-container w3-center">
+    <div class="w3-padding-32">
+      <button class="w3-button w3-block w3-hover-blue-grey w3-padding-32" onclick="rightPlus()">+</button>
+    </div>
+  </div>
+  <div class="w3-quarter w3-blue-grey w3-container">
+    <div class="w3-padding-32 w3-center">
+      <button class="w3-button w3-block w3-hover-black w3-padding-32" onclick="rightMinus()">-</button>
+    </div>
+  </div>
+</div>
+
+<div class="w3-row">
+  <div class="w3-half w3-red w3-container w3-center">
+    <div class="w3-padding-64">
+      <h1 id="displayScoreLeft">0</h1>
+    </div>
+  </div>
+  <div class="w3-half w3-green w3-container">
+    <div class="w3-padding-64 w3-center">
+      <h1 id="displayScoreRight">0</h1>
+    </div>
+  </div>
+</div>
+
+<div class="w3-row">
+  <div class="w3-black w3-container w3-center">
+    <div class="w3-padding-64">
+      <p id="time"></p>
+    </div>
+  </div>
+</div>
+
+<div class="w3-row">
+  <div class="w3-black w3-container w3-center">
+    <div class="w3-padding-64">
+      <button id="allezhalt" class="w3-button w3-black w3-block w3-hover-blue-grey w3-padding-32" onclick="toggleTimer()">Allez!</button>
+    </div>
+  </div>
+</div>
+
+<!-- Footer -->
+<footer class="w3-container w3-black w3-padding-16">
+  <p>Powered by <a href="https://www.w3schools.com/w3css/default.asp" target="_blank">w3.css</a></p>
+</footer>
+
+<script>
+    const wsUri = "ws://127.0.0.1:8987";
+    const websocket = new WebSocket(wsUri);
+    let startTimestamp = null;
+    let elapsedMilliseconds = 0;
+    let fencingTimeLength = 3 * 60 * 1000; // three minutes of fencing time
+
+    let state = init();
+    console.log(state);
+
+    const interval = setInterval(handleInterval, 100);
+
+    websocket.addEventListener("open", () => {
+        console.log("CONNECTED");
+    });
+
+    websocket.addEventListener("open", () => {
+        console.log("CONNECTED");
+    });
+
+    websocket.addEventListener("message", (e) => {
+        console.log("RECEIVED: " + e.data);
+    });
+
+    updateState(state);
+
+    function init(){
+      return {
+        scoreLeft: 0,
+        scoreRight: 0,
+        displaytime: millisecondsToDisplayTime(0),
+        running: false,
+      };
+    }
+
+    function millisecondsToDisplayTime(millisecondsElapsed){
+      let milliseconds = fencingTimeLength - millisecondsElapsed;
+      var calcMins = Math.floor(milliseconds/60000);
+      var calcSeconds = Math.floor((milliseconds-(calcMins*60000))/1000);
+      let displaytime = { minutes: calcMins, seconds: calcSeconds };
+      return displaytime;
+    }
+
+    function handleInterval(){
+      if(state.running){
+        let elapsedMillisecondsSinceLastToggle = elapsedMilliseconds + (Date.now() - startTimestamp);
+        let displaytime = millisecondsToDisplayTime(elapsedMillisecondsSinceLastToggle);
+        setDisplaytime(displaytime);
+      }
+    }
+
+    function toggleTimer(){
+      if(state.running){
+        elapsedMilliseconds += Date.now() - startTimestamp;
+        startTimestamp = null;
+        state.displaytime = millisecondsToDisplayTime(elapsedMilliseconds);
+        state.running = false;
+      } else {
+        startTimestamp = Date.now();
+        state.running = true;
+      }
+
+      updateState(state);
+    }
+
+    function updateState(stateobject){
+      updateRemoteDisplay(stateobject);
+      updateDom(stateobject);
+    }
+
+    function updateRemoteDisplay(stateobject){
+      // TODO send to server
+    }
+
+    function updateDom(stateobject){
+      document.getElementById("displayScoreLeft").innerText = stateobject.scoreLeft;
+      document.getElementById("displayScoreRight").innerText = stateobject.scoreRight;
+      setDisplaytime(stateobject.displaytime);
+      if(stateobject.running){
+        document.getElementById("allezhalt").innerText = 'Halt!';
+      } else {
+        document.getElementById("allezhalt").innerText = 'Allez!';
+      }
+    }
+
+    function setDisplaytime(displaytime){
+      let secondsText = displaytime.seconds;
+      if(secondsText < 9){
+        secondsText = "0"+secondsText;
+      }
+      document.getElementById("time").innerText = displaytime.minutes + " : " +secondsText;
+    }
+
+    function leftPlus(){
+      state.scoreLeft++;
+      updateState(state);
+    }
+    
+    function leftMinus(){
+      state.scoreLeft--;
+      if(state.scoreLeft < 0){
+        state.scoreLeft = 0;
+      }
+      updateState(state);
+    }
+
+    function rightPlus(){
+      state.scoreRight++;
+      updateState(state);
+    }
+
+    function rightMinus(){
+      state.scoreRight--;
+      if(state.scoreRight < 0){
+        state.scoreRight = 0;
+      }
+      updateState(state);
+    }
+
+</script>
+
+</body>
+</html>

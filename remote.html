@@ -78,8 +78,7 @@
     const wsUri = "ws://127.0.0.1:8987";
     const websocket = new WebSocket(wsUri);
     let startTimestamp = null;
-    let elapsedMilliseconds = 0;
-    let fencingTimeLength = 3 * 60 * 1000; // three minutes of fencing time
+    //let fencingTimeLength = 3 * 60 * 1000; // three minutes of fencing time
 
     let state = initStateObject();
     console.log(state);
@@ -90,12 +89,15 @@
         console.log("CONNECTED");
     });
 
-    websocket.addEventListener("open", () => {
-        console.log("CONNECTED");
-    });
-
     websocket.addEventListener("message", (e) => {
-        console.log("RECEIVED: " + e.data);
+      let message = JSON.parse(e.data);
+      if(typeof(message) === 'string'){
+        // first response is a string with the client name.
+        let clientName = message;
+        console.log(`Client: ${clientName}`);
+      } else {
+        console.log(message);
+      }
     });
 
     updateState(state);
@@ -107,9 +109,9 @@
 
     function toggleTimer(){
       if(state.running){
-        elapsedMilliseconds += Date.now() - startTimestamp;
+        state.elapsed += Date.now() - startTimestamp;
         startTimestamp = null;
-        state.displaytime = millisecondsToDisplayTime(elapsedMilliseconds);
+        state.displaytime = millisecondsToDisplayTime(state.elapsed, state.fencingtime);
         state.running = false;
       } else {
         startTimestamp = Date.now();
@@ -121,9 +123,18 @@
 
     function handleInterval(){
       if(state.running){
-        let elapsedMillisecondsSinceLastToggle = elapsedMilliseconds + (Date.now() - startTimestamp);
-        let displaytime = millisecondsToDisplayTime(elapsedMillisecondsSinceLastToggle);
-        setDisplaytime(displaytime);
+        let elapsedTotal = state.elapsed + (Date.now() - startTimestamp);
+
+        // if the fencingtime elapsed, stop the time. no message needed, display stops on itself.
+        if(elapsedTotal >= state.fencingtime) {
+          state.running = false;
+          state.displaytime = {seconds: 0, minutes: 0};
+          updateDom(state);
+        }
+        else {
+          let displaytime = millisecondsToDisplayTime(elapsedTotal, state.fencingtime);
+          setDisplaytime(displaytime);
+        }
       }
     }
 
@@ -133,7 +144,9 @@
     }
 
     function updateRemoteDisplay(stateobject){
-      // TODO send to server
+      if(websocket.readyState == 1){
+        websocket.send(JSON.stringify(stateobject));
+      }
     }
 
     function updateDom(stateobject){

@@ -15,8 +15,7 @@ function initStateObject(){
         scoreRight: 0,
         displaytime: 0,
         elapsed: 0,
-        //fencingtime: 1000*60*3, // normal fencing time 3 minutes
-        fencingtime: 4000,
+        fencingtime: 1000*60*3,
         running: false,
         connectedIds: [],
     };

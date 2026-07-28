@@ -56,7 +56,7 @@
 <div class="w3-row">
   <div class="w3-black w3-container w3-center">
     <div class="w3-padding-32">
-      <p id="time"></p>
+      <p id="time" style="font-size: xxx-large;"></p>
     </div>
   </div>
 </div>
@@ -79,7 +79,6 @@
     const websocket = new WebSocket(wsUri);
     let startTimestamp = null;
     let soundActive = false;
-    //let fencingTimeLength = 3 * 60 * 1000; // three minutes of fencing time
 
     let state = initStateObject();
     console.log(state);

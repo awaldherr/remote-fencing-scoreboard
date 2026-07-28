@@ -28,7 +28,7 @@ const server = createServer((req, res) => {
   if(req.url == "/remote.html"){
     site = './remote.html';
   }
-  else if(req.url == "/display.html"){
+  if(req.url == "/display.html"){
     site = './display.html';
   }
 

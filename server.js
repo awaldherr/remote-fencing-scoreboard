@@ -71,19 +71,15 @@ wss.on('connection', (ws) => {
 
 function distributeState(sender, stateobject){
   const toDistribute = structuredClone(stateobject);
-  delete toDistribute.displayids;
-  clientMap.forEach(clientInfo => {
-    console.log(`Send to client ${clientInfo.clientId}`);
-    clientInfo.clientWebsocket.send(JSON.stringify(toDistribute));
-  });
-  /*
-  stateobject.displayids.forEach(clientid => {
+  delete toDistribute.connectedIds;
+
+  stateobject.connectedIds.forEach(clientid => {
     if(clientMap.has(clientid)){
       console.log(`Send state to client ${clientid}`);
-      clientMap[clientid].send(toDistribute);
+      clientMap.get(clientid).clientWebsocket.send(JSON.stringify(toDistribute));
     }
   });
-  */
+  
 }
 
 console.log('WebSocket server is running on ws://localhost:8080');

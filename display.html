@@ -11,6 +11,14 @@
 
 <div class="w3-row">
   <div class="w3-black w3-container w3-center">
+    <div class="w3-padding-8">
+      <label>Display ID:</label> <input type="text" id="displayId" placeholder="display id" readonly>
+    </div>
+  </div>
+</div>
+
+<div class="w3-row">
+  <div class="w3-black w3-container w3-center">
     <div class="w3-padding-32">
       <button class="w3-button w3-black w3-block w3-hover-blue-grey w3-padding-32" onclick="activateSound()" id="activateSound">Sound on</button>
     </div>
@@ -93,6 +101,8 @@
       let stateobject = JSON.parse(e.data);
       console.log(stateobject);
       if(typeof(stateobject) === 'string'){
+        // first message is the ID of the display.
+        document.getElementById("displayId").value = stateobject;
       } else {
         updateState(stateobject);
       }

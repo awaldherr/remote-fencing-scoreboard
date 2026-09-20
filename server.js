@@ -58,8 +58,17 @@ wss.on('connection', (ws) => {
   // Message event handler
   ws.on('message', (message) => {
     console.log(`Received stateupdate from client ${clientInfo.clientId}`);
-    var state = JSON.parse(message);
-    distributeState(clientInfo, state);
+
+    let state = null;
+    try{
+      state = JSON.parse(message);
+    } catch(syntaxError){
+      console.error(`Error parsing JSON from client ${clientInfo.clientId}: ${syntaxError.message}`);
+    }
+    
+    if(state !== null){
+      distributeState(clientInfo, state);
+    }
   });
 
   // Close event handler
